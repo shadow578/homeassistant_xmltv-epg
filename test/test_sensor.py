@@ -6,7 +6,7 @@ from unittest.mock import PropertyMock, patch
 import pytest
 from homeassistant.const import CONF_HOST
 from homeassistant.helpers import device_registry, entity_registry
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.xmltv_epg.const import (
     DOMAIN,

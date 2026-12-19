@@ -5,7 +5,7 @@ from unittest.mock import PropertyMock, patch
 
 import pytest
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.xmltv_epg.api import XMLTVClient
 from custom_components.xmltv_epg.const import DOMAIN

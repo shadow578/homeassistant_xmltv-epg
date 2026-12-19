@@ -6,14 +6,6 @@ import pytest
 
 from .const import MOCK_TV_GUIDE
 
-pytest_plugins = "pytest_homeassistant_custom_component"
-
-
-@pytest.fixture()
-def hass(hass, enable_custom_integrations):
-    """Return a Home Assistant instance that can load custom integrations."""
-    yield hass
-
 
 @pytest.fixture()
 def bypass_integration_setup():
