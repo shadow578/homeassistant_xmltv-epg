@@ -17,10 +17,15 @@ from custom_components.xmltv_epg.const import (
     ChannelSensorMode,
 )
 from custom_components.xmltv_epg.helper import program_get_normalized_identification
-from custom_components.xmltv_epg.model import TVChannel, TVGuide
+from custom_components.xmltv_epg.model import TVChannel
 from custom_components.xmltv_epg.sensor import XMLTVStatusSensor
 
-from .const import MOCK_NOW, MOCK_TV_GUIDE_NAME, MOCK_TV_GUIDE_URL
+from .const import (
+    MOCK_NOW,
+    MOCK_TV_GUIDE_NAME,
+    MOCK_TV_GUIDE_URL,
+    MOCK_TV_GUIDE_NO_GENERATOR_INFO,
+)
 
 
 @pytest.fixture()
@@ -120,6 +125,55 @@ async def test_sensors_basic(
     state = hass.states.get("sensor.mock_3_program_primetime")
     assert state
     assert state.state == "CH 3 Primetime - Subtitle (S1E3)"
+
+
+@pytest.mark.parametrize(
+    "mock_xmltv_client_get_data",
+    [MOCK_TV_GUIDE_NO_GENERATOR_INFO],
+    indirect=True,
+)
+async def test_sensors_basic_no_generator_info(
+    hass,
+    mock_xmltv_client_get_data,
+    mock_coordinator_actual_now,
+    mock_coordinator_last_update_time,
+):
+    """Test sensor setup works even when no generator info is available, falling back to placeholders."""
+    # create a mock config entry to bypass the config flow
+    config_entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_HOST: MOCK_TV_GUIDE_URL},
+        options={
+            OPT_PROGRAM_LOOKAHEAD: 0,  # 0 Minutes lookahead
+            OPT_ENABLE_CURRENT_SENSOR: True,  # Enable current program sensor
+            OPT_ENABLE_UPCOMING_SENSOR: True,  # Enable upcoming program sensor
+            OPT_ENABLE_PRIMETIME_SENSOR: True,  # Enable primetime program sensor
+        },
+        entry_id="MOCK",
+    )
+    config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    # last_update sensor should be created
+    state = hass.states.get("sensor.xmltv_epg_last_update")
+    assert state
+    assert state.state == MOCK_NOW.astimezone().isoformat()
+
+    # from the data in MOCK_TV_GUIDE, the following sensors
+    # with according native values should be created:
+    # - sensor.mock_1_program_current   : "CH 1 Current"
+    # - sensor.mock_1_program_upcoming  : "CH 1 Upcoming"
+    # (...)
+
+    state = hass.states.get("sensor.mock_1_program_current")
+    assert state
+    assert state.state == "CH 1 Current"
+
+    state = hass.states.get("sensor.mock_1_program_upcoming")
+    assert state
+    assert state.state == "CH 1 Upcoming"
+
 
 
 async def test_program_sensor_attributes(
@@ -234,7 +288,7 @@ def test_sensor_entity_ids():
     """Test sensor entity ids match the expected values."""
     # status sensor
     translation_key, entity_id = XMLTVStatusSensor.get_normalized_identification(
-        TVGuide(generator_name="TVXML.ORG")
+        "TVXML.ORG"
     )
 
     assert translation_key == "last_update"

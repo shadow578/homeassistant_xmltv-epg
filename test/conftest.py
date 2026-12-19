@@ -20,10 +20,12 @@ def bypass_integration_setup():
 
 
 @pytest.fixture()
-def mock_xmltv_client_get_data():
+def mock_xmltv_client_get_data(request):
     """Fixture to replace 'XMLTVClient.async_get_data' method with a mock."""
+    return_value = getattr(request, "param", MOCK_TV_GUIDE)
+
     with patch(
         "custom_components.xmltv_epg.api.XMLTVClient.async_get_data",
-        return_value=MOCK_TV_GUIDE,
+        return_value=return_value,
     ) as mock:
         yield mock

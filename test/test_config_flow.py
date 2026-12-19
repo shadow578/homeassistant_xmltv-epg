@@ -3,6 +3,7 @@
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST
 from homeassistant.data_entry_flow import FlowResultType
+import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.xmltv_epg.api import (
@@ -11,6 +12,7 @@ from custom_components.xmltv_epg.api import (
 )
 from custom_components.xmltv_epg.const import (
     DOMAIN,
+    FALLBACK_GENERATOR_NAME,
     OPT_ENABLE_CHANNEL_ICONS,
     OPT_ENABLE_CURRENT_SENSOR,
     OPT_ENABLE_PRIMETIME_SENSOR,
@@ -21,7 +23,11 @@ from custom_components.xmltv_epg.const import (
     OPT_UPDATE_INTERVAL,
 )
 
-from .const import MOCK_TV_GUIDE_NAME, MOCK_TV_GUIDE_URL
+from .const import (
+    MOCK_TV_GUIDE_NAME,
+    MOCK_TV_GUIDE_NO_GENERATOR_INFO,
+    MOCK_TV_GUIDE_URL,
+)
 
 
 # note: need to bypass integration setup to avoid hass actually trying to setup the entry, which would
@@ -56,6 +62,33 @@ async def test_config_flow_user_step_ok(
     # a new config entry should be created
     assert result["type"] == FlowResultType.CREATE_ENTRY
     assert result["title"] == MOCK_TV_GUIDE_NAME
+    assert result["data"] == {CONF_HOST: MOCK_TV_GUIDE_URL}
+    assert result["options"] == {}  # no options set yet
+    assert result["result"]
+
+
+@pytest.mark.parametrize(
+    "mock_xmltv_client_get_data",
+    [MOCK_TV_GUIDE_NO_GENERATOR_INFO],
+    indirect=True,
+)
+async def test_config_flow_user_step_ok_no_generator_info(
+    hass, bypass_integration_setup, mock_xmltv_client_get_data
+):
+    """Test that the 'user' config step correctly creates a config entry."""
+    # initialize the config flow
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_USER},
+    )
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        user_input={CONF_HOST: MOCK_TV_GUIDE_URL},
+    )
+
+    assert result["type"] == FlowResultType.CREATE_ENTRY
+    assert result["title"] == FALLBACK_GENERATOR_NAME # no generator info, so uses a fallback name
     assert result["data"] == {CONF_HOST: MOCK_TV_GUIDE_URL}
     assert result["options"] == {}  # no options set yet
     assert result["result"]
