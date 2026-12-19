@@ -11,6 +11,7 @@ class MockConfigEntry(config_entries.ConfigEntry):
         data: dict[str, Any] | None = ...,
         domain: str = ...,
         entry_id: str | None = ...,
+        options: dict[str, Any] | None = ...,
     ) -> None: ...
 
     def add_to_hass(self, hass: HomeAssistant) -> None: ...
