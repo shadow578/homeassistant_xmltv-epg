@@ -180,3 +180,7 @@ def get_mock_tv_guide() -> TVGuide:
 
 
 MOCK_TV_GUIDE = get_mock_tv_guide()
+
+MOCK_TV_GUIDE_NO_GENERATOR_INFO = get_mock_tv_guide()
+MOCK_TV_GUIDE_NO_GENERATOR_INFO.generator_name = None
+MOCK_TV_GUIDE_NO_GENERATOR_INFO.generator_url = None

@@ -17,7 +17,7 @@ from .api import (
     XMLTVClient,
     XMLTVClientError,
 )
-from .const import DOMAIN, LOGGER, SENSOR_REFRESH_INTERVAL
+from .const import DOMAIN, LOGGER, FALLBACK_GENERATOR_NAME, SENSOR_REFRESH_INTERVAL
 
 
 # https://developers.home-assistant.io/docs/integration_fetching_data#coordinated-single-api-poll-for-data-for-all-entities
@@ -177,3 +177,8 @@ class XMLTVDataUpdateCoordinator(DataUpdateCoordinator[TVGuide]):
     def _last_refetch_time(self) -> datetime | None:
         """Get last refetch time."""
         return self.__last_refetch_time
+
+    @property
+    def guide_name(self) -> str:
+        """Get guide name."""
+        return self.__guide.name or FALLBACK_GENERATOR_NAME

@@ -34,6 +34,41 @@ def test_from_xml():
     assert guide.channels[0].last_program.title == "Program 1"
 
 
+def test_from_xml_no_generator_info():
+    """
+    Test TVGuide.from_xml method with valid input, however missing generator info attributes.
+
+    This matches the behavior of https://github.com/iptv-org/epg, as reported in #140.
+    """
+    xml = """
+<tv>
+  <channel id="CH1">
+    <display-name>Channel 1</display-name>
+    </channel>
+    <programme start="20200101010000 +0000" stop="20200101020000 +0000" channel="CH1">
+        <title>Program 1</title>
+        <desc>Description 1</desc>
+    </programme>
+</tv>
+"""
+
+    guide = TVGuide.from_xml(xml)
+
+    assert guide is not None
+    assert guide.generator_name is None
+    assert guide.generator_url is None
+
+    assert len(guide.channels) == 1
+    assert len(guide.programs) == 1
+
+    # cross-linked ?
+    assert guide.programs[0].channel is not None
+    assert guide.programs[0].channel.id == "CH1"
+
+    assert guide.channels[0].last_program is not None
+    assert guide.channels[0].last_program.title == "Program 1"
+
+
 def test_get_channel():
     """Test TVGuide.get_channel method."""
     guide = TVGuide()
