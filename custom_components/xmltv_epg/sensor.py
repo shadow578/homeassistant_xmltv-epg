@@ -147,7 +147,7 @@ class XMLTVStatusSensor(XMLTVEntity, SensorEntity):
     """XMLTV Coordinator Status Sensor class."""
 
     @staticmethod
-    def get_normalized_identification(guide: TVGuide) -> tuple[str, str]:
+    def get_normalized_identification(guide_name: str) -> tuple[str, str]:
         """
         Return normalized identification information for a sensor for the given guide.
 
@@ -162,13 +162,8 @@ class XMLTVStatusSensor(XMLTVEntity, SensorEntity):
         :return: (translation_key, entity_id) tuple.
 
         """
-        if guide.name is None:
-            raise ValueError(
-                "Guide name is required for sensor identification but was None."
-            )
-
         translation_key = "last_update"
-        entity_id = f"sensor.{normalize_for_entity_id(guide.name)}_{translation_key}"
+        entity_id = f"sensor.{normalize_for_entity_id(guide_name)}_{translation_key}"
 
         return translation_key, entity_id
 
@@ -180,7 +175,7 @@ class XMLTVStatusSensor(XMLTVEntity, SensorEntity):
         """Initialize the sensor class."""
         super().__init__(coordinator, None)
 
-        translation_key, entity_id = self.get_normalized_identification(guide)
+        translation_key, entity_id = self.get_normalized_identification(coordinator.guide_name)
         self.entity_id = entity_id
         self._attr_unique_id = str(uuid.uuid5(uuid.NAMESPACE_X500, self.entity_id))
 
@@ -192,14 +187,15 @@ class XMLTVStatusSensor(XMLTVEntity, SensorEntity):
             entity_category=EntityCategory.DIAGNOSTIC,
         )
 
+
         self._attr_translation_placeholders = (
-            {"generator_name": guide.name} if guide.name is not None else {}
+            {"generator_name": coordinator.guide_name} if coordinator.guide_name is not None else {}
         )
 
         self.__guide = guide
 
         LOGGER.debug(
-            f"Setup sensor '{self.entity_id}' for coordinator '{guide.name}' status."
+            f"Setup sensor '{self.entity_id}' for coordinator '{coordinator.guide_name}' status."
         )
 
     @property

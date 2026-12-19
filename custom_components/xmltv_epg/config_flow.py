@@ -24,6 +24,7 @@ from .const import (
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
     LOGGER,
+    FALLBACK_GENERATOR_NAME,
     OPT_ENABLE_CHANNEL_ICONS,
     OPT_ENABLE_CURRENT_SENSOR,
     OPT_ENABLE_PRIMETIME_SENSOR,
@@ -91,7 +92,7 @@ class XMLTVFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         if not guide:
             raise XMLTVClientCommunicationError("No data received")
 
-        return guide.name or ""
+        return guide.name or FALLBACK_GENERATOR_NAME
 
     @staticmethod
     def async_get_options_flow(config_entry: config_entries.ConfigEntry):
