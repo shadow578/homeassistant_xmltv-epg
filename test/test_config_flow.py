@@ -88,7 +88,9 @@ async def test_config_flow_user_step_ok_no_generator_info(
     )
 
     assert result["type"] == FlowResultType.CREATE_ENTRY
-    assert result["title"] == FALLBACK_GENERATOR_NAME # no generator info, so uses a fallback name
+    assert (
+        result["title"] == FALLBACK_GENERATOR_NAME
+    )  # no generator info, so uses a fallback name
     assert result["data"] == {CONF_HOST: MOCK_TV_GUIDE_URL}
     assert result["options"] == {}  # no options set yet
     assert result["result"]

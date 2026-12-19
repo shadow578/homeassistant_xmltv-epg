@@ -9,7 +9,7 @@ from custom_components.xmltv_epg.model.program import TVProgram
 
 from .const import DOMAIN, ChannelSensorMode
 from .coordinator import XMLTVDataUpdateCoordinator
-from .model import TVChannel, TVGuide
+from .model import TVChannel
 
 
 class XMLTVEntity(CoordinatorEntity[XMLTVDataUpdateCoordinator]):
@@ -23,9 +23,9 @@ class XMLTVEntity(CoordinatorEntity[XMLTVDataUpdateCoordinator]):
         """Initialize."""
         super().__init__(coordinator)
 
-        guide: TVGuide = coordinator.data
-
-        self._attr_attribution = f"Data provided by {coordinator.guide_name}"  # TODO localize
+        self._attr_attribution = (
+            f"Data provided by {coordinator.guide_name}"  # TODO localize
+        )
 
         if channel is not None:
             self._attr_device_info = DeviceInfo(

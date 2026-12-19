@@ -175,7 +175,6 @@ async def test_sensors_basic_no_generator_info(
     assert state.state == "CH 1 Upcoming"
 
 
-
 async def test_program_sensor_attributes(
     hass,
     mock_xmltv_client_get_data,

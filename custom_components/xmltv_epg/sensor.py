@@ -175,7 +175,9 @@ class XMLTVStatusSensor(XMLTVEntity, SensorEntity):
         """Initialize the sensor class."""
         super().__init__(coordinator, None)
 
-        translation_key, entity_id = self.get_normalized_identification(coordinator.guide_name)
+        translation_key, entity_id = self.get_normalized_identification(
+            coordinator.guide_name
+        )
         self.entity_id = entity_id
         self._attr_unique_id = str(uuid.uuid5(uuid.NAMESPACE_X500, self.entity_id))
 
@@ -187,9 +189,10 @@ class XMLTVStatusSensor(XMLTVEntity, SensorEntity):
             entity_category=EntityCategory.DIAGNOSTIC,
         )
 
-
         self._attr_translation_placeholders = (
-            {"generator_name": coordinator.guide_name} if coordinator.guide_name is not None else {}
+            {"generator_name": coordinator.guide_name}
+            if coordinator.guide_name is not None
+            else {}
         )
 
         self.__guide = guide
