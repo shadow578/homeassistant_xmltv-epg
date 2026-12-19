@@ -8,6 +8,8 @@ LOGGER: Logger = getLogger(__package__)
 NAME = "XMLTV EPG"
 DOMAIN = "xmltv_epg"
 
+FALLBACK_GENERATOR_NAME = NAME
+
 OPT_UPDATE_INTERVAL = "update_interval_hours"
 DEFAULT_UPDATE_INTERVAL = 12  # hours
 
